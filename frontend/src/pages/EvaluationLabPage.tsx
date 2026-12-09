@@ -195,8 +195,13 @@ export function EvaluationLabPage() {
   const loadHistory = useCallback(async (selectedDataset: string) => {
     setLoadingHistory(true)
     setHistoryError(null)
+    if (!operatorIdentity || !operatorToken.trim()) {
+      setHistoryError('Verify a local operator token to load evaluation history.')
+      setLoadingHistory(false)
+      return null
+    }
     try {
-      const response = await getEvaluationRuns(selectedDataset)
+      const response = await getEvaluationRuns(selectedDataset, operatorToken)
       setHistory(response.runs)
       return response.runs
     } catch (reason) {
@@ -205,13 +210,18 @@ export function EvaluationLabPage() {
     } finally {
       setLoadingHistory(false)
     }
-  }, [])
+  }, [operatorIdentity, operatorToken])
 
   const loadRun = useCallback(async (runId: string) => {
     setLoadingRun(true)
     setRunError(null)
+    if (!operatorIdentity || !operatorToken.trim()) {
+      setRunError('Verify a local operator token to load evaluation results.')
+      setLoadingRun(false)
+      return
+    }
     try {
-      const response = await getEvaluationRun(runId)
+      const response = await getEvaluationRun(runId, operatorToken)
       setSelectedRun(response)
       setSelectedScenarioId(
         response.crisis.scenarios.find((scenario) => scenario.status === 'completed')?.scenario_id ?? '',
@@ -222,7 +232,7 @@ export function EvaluationLabPage() {
     } finally {
       setLoadingRun(false)
     }
-  }, [])
+  }, [operatorIdentity, operatorToken])
 
   const retryHistory = async () => {
     if (!datasetId) return
@@ -242,14 +252,21 @@ export function EvaluationLabPage() {
     }
     setLoadingHistory(true)
     setHistoryError(null)
-    void getEvaluationRuns(datasetId)
+    if (!operatorIdentity || !operatorToken.trim()) {
+      setHistory([])
+      setSelectedRun(null)
+      setHistoryError('Verify a local operator token to load evaluation history.')
+      setLoadingHistory(false)
+      return () => { active = false }
+    }
+    void getEvaluationRuns(datasetId, operatorToken)
       .then(async (response) => {
         if (!active) return
         setHistory(response.runs)
         if (response.runs.length > 0) {
           setLoadingRun(true)
           try {
-            const latest = await getEvaluationRun(response.runs[0].run_id)
+            const latest = await getEvaluationRun(response.runs[0].run_id, operatorToken)
             if (!active) return
             setSelectedRun(latest)
             setSelectedScenarioId(
@@ -272,7 +289,7 @@ export function EvaluationLabPage() {
         if (active) setLoadingHistory(false)
       })
     return () => { active = false }
-  }, [datasetId])
+  }, [datasetId, operatorIdentity, operatorToken])
 
   const runSuite = async () => {
     if (!datasetId) return

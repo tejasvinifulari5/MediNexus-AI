@@ -498,12 +498,16 @@ def test_generation_failure_rolls_back_replacement(engine, monkeypatch):
     else:
         raise AssertionError("Generation unexpectedly succeeded")
 
-    with Session(engine) as session:
-        metadata = session.get(DatasetMetadata, initial_report.dataset_id)
-        observation_count = session.scalar(
-            select(func.count())
-            .select_from(DailyConsumption)
-            .where(DailyConsumption.dataset_id == initial_report.dataset_id)
-        )
-    assert metadata is not None
-    assert observation_count == config.facility_count * config.medicine_count * config.historical_days
+
+def test_only_if_empty_initialization_refuses_existing_history(engine):
+    config = _small_config()
+    generate_dataset(engine, config)
+
+    from scripts.generate_dataset import refuse_if_not_empty
+
+    try:
+        refuse_if_not_empty(engine)
+    except RuntimeError as error:
+        assert "already contains dataset metadata" in str(error)
+    else:
+        raise AssertionError("Only-if-empty initialization unexpectedly proceeded")

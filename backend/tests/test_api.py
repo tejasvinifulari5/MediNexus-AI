@@ -115,6 +115,7 @@ def test_historical_api_cutoffs_reach_forecast_stockout_inventory_and_optimizer(
     optimization = client.post(
         "/api/v1/transfers/optimize",
         json={"dataset_id": report.dataset_id, "as_of_date": cutoff.isoformat()},
+        headers=_auth_headers(),
     )
 
     assert forecasts.status_code == 200
@@ -264,6 +265,7 @@ def test_transfer_optimize_api_returns_read_only_comparison(engine):
     response = client.post(
         "/api/v1/transfers/optimize",
         json={"dataset_id": report.dataset_id},
+        headers=_auth_headers(),
     )
     assert response.status_code == 200
     payload = response.json()
@@ -302,6 +304,7 @@ def test_transfer_optimize_api_rejects_unknown_filter(engine):
     response = client.post(
         "/api/v1/transfers/optimize",
         json={"dataset_id": report.dataset_id, "facility_id": "missing"},
+        headers=_auth_headers(),
     )
     assert response.status_code == 404
 
@@ -364,7 +367,8 @@ def test_crisis_lab_api_run_and_get_are_available(engine):
     assert repeated.json()["run_id"] == payload["run_id"]
     assert repeated.json()["strategy_results"] == payload["strategy_results"]
     fetched = client.get(
-        f"/api/v1/crisis-lab/runs/{payload['run_id']}"
+        f"/api/v1/crisis-lab/runs/{payload['run_id']}",
+        headers=_auth_headers(),
     )
     assert fetched.status_code == 200
     assert fetched.json()["run_id"] == payload["run_id"]
@@ -447,10 +451,12 @@ def test_analytics_rejects_non_synthetic_dataset_ids_and_hides_non_synthetic_hea
     latest = client.get("/api/v1/inventory-positions")
     health = client.get("/health")
     hidden_crisis_run = client.get(
-        f"/api/v1/crisis-lab/runs/{crisis_run_id}"
+        f"/api/v1/crisis-lab/runs/{crisis_run_id}",
+        headers=_auth_headers(),
     )
     hidden_evaluation_run = client.get(
-        f"/api/v1/evaluations/runs/{evaluation_run_id}"
+        f"/api/v1/evaluations/runs/{evaluation_run_id}",
+        headers=_auth_headers(),
     )
 
     assert explicit.status_code == 404

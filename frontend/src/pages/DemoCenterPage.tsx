@@ -230,7 +230,17 @@ export function DemoCenterPage() {
       getExpiryIntelligence(selectedDataset),
       getTransferEligibility(selectedDataset),
       proposalRequest,
-      getEvaluationRuns(selectedDataset),
+      hasVerifiedIdentity && token.trim()
+        ? runForCurrentSession(
+          session,
+          () => getEvaluationRuns(selectedDataset, token),
+        ).then((response) => {
+          if (response === undefined) {
+            throw new Error('The operator session is no longer current.')
+          }
+          return response
+        })
+        : Promise.reject(new Error('Verify a local operator token to load evaluation history.')),
     ])
     if (!session.isCurrent()) return
     setEvidence({
@@ -303,7 +313,12 @@ export function DemoCenterPage() {
     try {
       const result = await runForCurrentSession(
         session,
-        () => runTransferOptimization(datasetId),
+        () => {
+          if (!operatorToken.trim()) {
+            throw new Error('Verify a local operator token before running optimization.')
+          }
+          return runTransferOptimization(datasetId, operatorToken)
+        },
       )
       if (result !== undefined && session.isCurrent()) setOptimizerResult(result)
     } catch (error) {

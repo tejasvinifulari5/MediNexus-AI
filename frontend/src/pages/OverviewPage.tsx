@@ -15,7 +15,7 @@ import {
   ResponsiveContainer,
   Tooltip,
 } from 'recharts'
-import { apiClient } from '../lib/api'
+import { apiClient, runTransferOptimization } from '../lib/api'
 import type {
   ApiErrorShape,
   ExpiryBatch,
@@ -37,6 +37,8 @@ interface LayoutContext {
   apiStatus: 'checking' | 'connected' | 'unavailable'
   datasetId: string | null
   refreshStatus: () => Promise<void>
+  operatorToken: string
+  operatorIdentity: { operator_identifier: string; role: string } | null
 }
 
 interface DashboardData {
@@ -131,9 +133,12 @@ export function OverviewPage() {
         apiClient.get<ExpiryIntelligenceResponse>('/api/v1/expiry-intelligence', {
           params: { dataset_id: datasetId },
         }),
-        apiClient.post<TransferOptimizationResponse>('/api/v1/transfers/optimize', {
-          dataset_id: datasetId,
-        }),
+        layoutRef.current.operatorIdentity && layoutRef.current.operatorToken.trim()
+          ? runTransferOptimization(
+              datasetId,
+              layoutRef.current.operatorToken,
+            )
+          : Promise.reject(new Error('Verify a local operator token before running optimization.')),
       ])
       if (inventoryResult.status === 'rejected') throw inventoryResult.reason
       if (expiryResult.status === 'rejected') throw expiryResult.reason
@@ -142,7 +147,7 @@ export function OverviewPage() {
         risks: risksResponse.data,
         inventory: inventoryResult.value.data,
         expiry: expiryResult.value.data,
-        optimization: optimizationResult.status === 'fulfilled' ? optimizationResult.value.data : null,
+        optimization: optimizationResult.status === 'fulfilled' ? optimizationResult.value : null,
         optimizationError: optimizationResult.status === 'rejected'
           ? optimizationResult.reason as ApiErrorShape
           : null,

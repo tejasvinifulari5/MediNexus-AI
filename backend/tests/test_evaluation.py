@@ -240,16 +240,28 @@ def test_evaluation_api_persists_and_exposes_each_comparison(engine):
     listed = client.get(
         "/api/v1/evaluations/runs",
         params={"dataset_id": report.dataset_id},
+        headers={"Authorization": f"Bearer {_OPERATOR_TOKEN}"},
     )
-    detailed = client.get(f"/api/v1/evaluations/runs/{run_id}")
+    detailed = client.get(
+        f"/api/v1/evaluations/runs/{run_id}",
+        headers={"Authorization": f"Bearer {_OPERATOR_TOKEN}"},
+    )
     forecasts = client.get(
-        f"/api/v1/evaluations/runs/{run_id}/forecasting"
+        f"/api/v1/evaluations/runs/{run_id}/forecasting",
+        headers={"Authorization": f"Bearer {_OPERATOR_TOKEN}"},
     )
     optimization = client.get(
-        f"/api/v1/evaluations/runs/{run_id}/optimization"
+        f"/api/v1/evaluations/runs/{run_id}/optimization",
+        headers={"Authorization": f"Bearer {_OPERATOR_TOKEN}"},
     )
-    ablation = client.get(f"/api/v1/evaluations/runs/{run_id}/ablation")
-    crisis = client.get(f"/api/v1/evaluations/runs/{run_id}/crisis")
+    ablation = client.get(
+        f"/api/v1/evaluations/runs/{run_id}/ablation",
+        headers={"Authorization": f"Bearer {_OPERATOR_TOKEN}"},
+    )
+    crisis = client.get(
+        f"/api/v1/evaluations/runs/{run_id}/crisis",
+        headers={"Authorization": f"Bearer {_OPERATOR_TOKEN}"},
+    )
 
     assert listed.status_code == 200
     assert listed.json()["runs"][0]["run_id"] == run_id
@@ -266,10 +278,14 @@ def test_evaluation_api_persists_and_exposes_each_comparison(engine):
     assert len(ablation.json()["ablation"]["experiments"]) == 4
     assert crisis.status_code == 200
     assert len(crisis.json()["crisis"]["scenarios"]) == 6
-    assert client.get("/api/v1/evaluations/runs/not-a-uuid").status_code == 422
+    assert client.get(
+        "/api/v1/evaluations/runs/not-a-uuid",
+        headers={"Authorization": f"Bearer {_OPERATOR_TOKEN}"},
+    ).status_code == 422
     assert (
         client.get(
-            "/api/v1/evaluations/runs/00000000-0000-0000-0000-000000000001"
+            "/api/v1/evaluations/runs/00000000-0000-0000-0000-000000000001",
+            headers={"Authorization": f"Bearer {_OPERATOR_TOKEN}"},
         ).status_code
         == 404
     )

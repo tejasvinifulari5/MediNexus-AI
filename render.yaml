@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: medinexus-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:create_app --factory --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: MEDINEXUS_DATABASE_URL
+        sync: false
+      - key: MEDINEXUS_CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: MEDINEXUS_DEMO_MODE
+        value: "0"
+      - key: MEDINEXUS_OPERATOR_01_TOKEN
+        sync: false
+      - key: MEDINEXUS_SUPERVISOR_01_TOKEN
+        sync: false
+
+  - type: web
+    name: medinexus-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        sync: false

@@ -141,11 +141,12 @@ export async function getTransferEligibility(
 
 export async function runTransferOptimization(
   datasetId: string,
+  token: string,
 ): Promise<TransferOptimizerResponse> {
   const response = await apiClient.post<TransferOptimizerResponse>(
     '/api/v1/transfers/optimize',
     { dataset_id: datasetId },
-    { timeout: 60000 },
+    { timeout: 60000, ...operatorAuthConfig(token) },
   )
   return response.data
 }
@@ -249,19 +250,22 @@ export async function runEvaluation(
 
 export async function getEvaluationRuns(
   datasetId: string,
+  token: string,
 ): Promise<EvaluationRunListResponse> {
   const response = await apiClient.get<EvaluationRunListResponse>(
     '/api/v1/evaluations/runs',
-    { params: { dataset_id: datasetId } },
+    { params: { dataset_id: datasetId }, ...operatorAuthConfig(token) },
   )
   return response.data
 }
 
 export async function getEvaluationRun(
   runId: string,
+  token: string,
 ): Promise<EvaluationRunResponse> {
   const response = await apiClient.get<EvaluationRunResponse>(
     `/api/v1/evaluations/runs/${encodeURIComponent(runId)}`,
+    operatorAuthConfig(token),
   )
   return response.data
 }

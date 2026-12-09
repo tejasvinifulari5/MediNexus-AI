@@ -95,6 +95,7 @@ bound to localhost and do not configure it with operational data.
 - [Evaluation Methodology](EVALUATION_METHODOLOGY.md)
 - [Backend documentation](backend/README.md)
 - [Frontend documentation](frontend/README.md)
+- [Render deployment settings](RENDER_DEPLOYMENT.md)
 
 The decision assistant currently uses deterministic intent routing and registered analytics only. It does not configure an LLM provider or perform inventory, procurement, or transfer actions.
 Transfer approvals record a human decision only; they do not execute physical transfers or change inventory.

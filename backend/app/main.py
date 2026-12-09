@@ -10,6 +10,7 @@ import time
 from uuid import UUID
 
 from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
@@ -247,6 +248,18 @@ def create_app(
         title="MediNexus AI Forecasting API",
         version="1.0.0",
         description="Synthetic-data demand forecasts and stockout decision support.",
+    )
+    cors_allowed_origins = tuple(
+        origin.strip()
+        for origin in os.environ.get("MEDINEXUS_CORS_ALLOWED_ORIGINS", "").split(",")
+        if origin.strip()
+    )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(cors_allowed_origins),
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["Accept", "Authorization", "Content-Type"],
     )
     app.state.database_engine = database_engine
 
@@ -802,6 +815,7 @@ def create_app(
     )
     def transfer_optimization_endpoint(
         request: TransferOptimizationRequest,
+        _operator: LocalOperatorIdentity = Depends(require_local_operator),
         session: Session = Depends(database_session),
     ) -> TransferOptimizationResponse:
         selected_dataset = resolve_dataset_id(
@@ -973,6 +987,7 @@ def create_app(
     )
     def crisis_lab_get_run_endpoint(
         run_id: str,
+        _operator: LocalOperatorIdentity = Depends(require_local_operator),
         session: Session = Depends(database_session),
     ) -> CrisisLabRunResponse:
         if not is_synthetic_run(session, session.get(CrisisLabRun, run_id)):
@@ -1027,6 +1042,7 @@ def create_app(
         response_model=EvaluationRunListResponse,
     )
     def evaluation_runs_endpoint(
+        _operator: LocalOperatorIdentity = Depends(require_local_operator),
         dataset_id: str | None = None,
         limit: int = Query(default=50, ge=1, le=100),
         session: Session = Depends(database_session),
@@ -1043,6 +1059,7 @@ def create_app(
     )
     def evaluation_run_detail_endpoint(
         run_id: UUID,
+        _operator: LocalOperatorIdentity = Depends(require_local_operator),
         session: Session = Depends(database_session),
     ) -> EvaluationRunResponse:
         if not is_synthetic_run(session, session.get(EvaluationRun, str(run_id))):
@@ -1058,6 +1075,7 @@ def create_app(
     )
     def evaluation_forecasting_endpoint(
         run_id: UUID,
+        _operator: LocalOperatorIdentity = Depends(require_local_operator),
         session: Session = Depends(database_session),
     ) -> ForecastingComparisonResponse:
         if not is_synthetic_run(session, session.get(EvaluationRun, str(run_id))):
@@ -1073,6 +1091,7 @@ def create_app(
     )
     def evaluation_optimization_endpoint(
         run_id: UUID,
+        _operator: LocalOperatorIdentity = Depends(require_local_operator),
         session: Session = Depends(database_session),
     ) -> OptimizationComparisonResponse:
         if not is_synthetic_run(session, session.get(EvaluationRun, str(run_id))):
@@ -1088,6 +1107,7 @@ def create_app(
     )
     def evaluation_ablation_endpoint(
         run_id: UUID,
+        _operator: LocalOperatorIdentity = Depends(require_local_operator),
         session: Session = Depends(database_session),
     ) -> AblationResultsResponse:
         if not is_synthetic_run(session, session.get(EvaluationRun, str(run_id))):
@@ -1103,6 +1123,7 @@ def create_app(
     )
     def evaluation_crisis_endpoint(
         run_id: UUID,
+        _operator: LocalOperatorIdentity = Depends(require_local_operator),
         session: Session = Depends(database_session),
     ) -> CrisisBenchmarkResponse:
         if not is_synthetic_run(session, session.get(EvaluationRun, str(run_id))):
