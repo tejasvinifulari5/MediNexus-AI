@@ -104,7 +104,7 @@ export async function getStockoutRisks(
 ): Promise<StockoutRiskResponse> {
   const response = await apiClient.get<StockoutRiskResponse>(
     '/api/v1/stockout-risks',
-    { params: { dataset_id: datasetId } },
+    { params: { dataset_id: datasetId }, timeout: 60000 },
   )
   return response.data
 }
@@ -134,7 +134,7 @@ export async function getTransferEligibility(
 ): Promise<TransferEligibilityResponse> {
   const response = await apiClient.get<TransferEligibilityResponse>(
     '/api/v1/transfers/eligibility',
-    { params: { dataset_id: datasetId } },
+    { params: { dataset_id: datasetId }, timeout: 60000 },
   )
   return response.data
 }
